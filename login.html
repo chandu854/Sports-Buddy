@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Sports Buddy | Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Firebase / Auth Script -->
+    <script type="module" src="./auth.js"></script>
+</head>
+
+<body>
+
+    <div class="login-container">
+        <h1>🏆 Sports Buddy</h1>
+        <p class="subtitle">Login to your account</p>
+
+        <!-- Error Message -->
+        <div id="errorMessage" class="error-message"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+
+            <div class="input-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+
+        <!-- Links -->
+        <div class="extra-links">
+            <p>Don’t have an account? <a href="registration.html">Register</a></p>
+            <p><a href="forgot-password.html">Forgot Password?</a></p>
+        </div>
+    </div>
+
+    <!-- Login Script -->
+    <script type="module">
+        import { loginUser } from './auth.js';
+
+        const form = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('errorMessage');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorMessage.style.display = "none";
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!email || !password) {
+                showError("Please enter email and password");
+                return;
+            }
+
+            try {
+                await loginUser(email, password);
+                window.location.href = "user-dashboard.html";
+            } catch (err) {
+                showError("Invalid email or password");
+            }
+        });
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = "block";
+        }
+    </script>
+
+</body>
+
+</html>

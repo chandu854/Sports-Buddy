@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Sports Buddy - User Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Auth Script -->
+  <script type="module" src="./js/auth.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f7fc;
+      padding: 20px;
+    }
+
+    .dashboard-container {
+      max-width: 1000px;
+      margin: auto;
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .dashboard-header h1 {
+      color: #333;
+      font-size: 26px;
+    }
+
+    .logout-btn {
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .card {
+      background: #fafafa;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      margin-bottom: 15px;
+      color: #222;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .form-grid input {
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .add-btn {
+      background: #000;
+      color: #fff;
+      padding: 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .events-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 15px;
+    }
+
+    .event-card {
+      background: white;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .event-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .event-info {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 4px;
+    }
+
+    .event-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .edit-btn {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .delete-btn {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="dashboard-container">
+
+    <!-- Header -->
+    <div class="dashboard-header">
+      <h1>🏏 Sports Buddy Dashboard</h1>
+      <button class="logout-btn" onclick="alert('Logout feature here')">Logout</button>
+    </div>
+
+    <!-- Add Event Section -->
+    <div class="card">
+      <h2>Add Sports Event</h2>
+
+      <div class="form-grid">
+        <input type="text" id="eventName" placeholder="Event Name">
+        <input type="text" id="eventLocation" placeholder="Location">
+
+        <input type="datetime-local" id="eventTime" class="full-width">
+
+        <input type="text" id="eventCategory" placeholder="Category" class="full-width">
+
+        <button class="add-btn full-width" id="addEventBtn">Add Event</button>
+      </div>
+    </div>
+
+    <!-- Manage Events Section -->
+    <div class="card">
+      <h1>Manage Your Events</h1>
+      <div class="events-list" id="eventsList">
+        <!-- Events will load here dynamically -->
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { addSportsEvent, deleteSportsEvent, updateSportsEvent } from './user.js';
+    import { db } from './firebase-config.js';
+    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.2.0/firebase-firestore.js";
+
+    document.getElementById("addEventBtn").addEventListener("click", () => {
+      const name = document.getElementById("eventName").value;
+      const location = document.getElementById("eventLocation").value;
+      const time = document.getElementById("eventTime").value;
+      const category = document.getElementById("eventCategory").value;
+
+      if (name && location && time && category) {
+        addSportsEvent(name, location, time, category).then(() => {
+          alert('Your event is added!');
+          document.getElementById("eventName").value = "";
+          document.getElementById("eventLocation").value = "";
+          document.getElementById("eventTime").value = "";
+          document.getElementById("eventCategory").value = "";
+          loadEvents();
+        }).catch(err => {
+          console.error("Error adding event:", err);
+          alert('Failed to add event. Check your Firebase config or try again.');
+        });
+      } else {
+        alert("⚠️ Please fill all fields!");
+      }
+    });
+
+    async function loadEvents() {
+      const eventsList = document.getElementById("eventsList");
+      eventsList.innerHTML = "<p>Loading...</p>";
+      try {
+        const querySnapshot = await getDocs(collection(db, "sportsEvents"));
+        eventsList.innerHTML = "";
+        if (querySnapshot.empty) {
+          eventsList.innerHTML = "<p>No events found.</p>";
+          return;
+        }
+
+        querySnapshot.forEach((doc) => {
+          const data = doc.data();
+          const card = document.createElement("div");
+          card.className = "event-card";
+          card.innerHTML = `
+              <div class="event-title">${data.name}</div>
+              <div class="event-info">📍 ${data.location} | 📅 ${data.time} | 🏆 ${data.category}</div>
+              <div class="event-actions">
+                  <button class="edit-btn" data-id="${doc.id}" data-name="${data.name}" data-location="${data.location}" data-time="${data.time}" data-category="${data.category}">Edit</button>
+                  <button class="delete-btn" data-id="${doc.id}">Delete</button>
+              </div>
+            `;
+          eventsList.appendChild(card);
+        });
+
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            const id = e.target.getAttribute('data-id');
+            const oldName = e.target.getAttribute('data-name');
+            const oldLoc = e.target.getAttribute('data-location');
+            const oldCat = e.target.getAttribute('data-category');
+
+            const newName = prompt("Update Event Name:", oldName);
+            if (!newName) return;
+
+            const newLoc = prompt("Update Location:", oldLoc);
+            const newCat = prompt("Update Category:", oldCat);
+
+            if (newName && newLoc && newCat) {
+              await updateSportsEvent(id, {
+                name: newName,
+                location: newLoc,
+                category: newCat
+              });
+              loadEvents();
+            }
+          });
+        });
+
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            const id = e.target.getAttribute('data-id');
+            if (confirm("Are you sure you want to delete this event?")) {
+              await deleteSportsEvent(id);
+              loadEvents();
+            }
+          });
+        });
+
+      } catch (err) {
+        console.error("Error loading events", err);
+        eventsList.innerHTML = "<p>Error loading events.</p>";
+      }
+    }
+
+    // Load initially
+    loadEvents();
+  </script>
+
+</body>
+
+</html>

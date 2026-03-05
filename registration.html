@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sports Buddy - Register</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Auth Script -->
+  <script type="module" src="./js/auth.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f7fc;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .register-container {
+      width: 100%;
+      max-width: 420px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      padding: 30px 25px;
+    }
+
+    .register-container h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 26px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #000;
+    }
+
+    .register-btn {
+      width: 100%;
+      background: #000;
+      border: none;
+      color: white;
+      padding: 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      margin-top: 10px;
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .login-link a {
+      text-decoration: none;
+      color: #000;
+      font-weight: bold;
+    }
+
+    .error-msg {
+      color: red;
+      font-size: 13px;
+      text-align: center;
+      margin-bottom: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="register-container">
+    <h1>Create Account</h1>
+
+    <p class="error-msg" id="errorMsg"></p>
+
+    <form id="registerForm">
+      <div class="form-group">
+        <input type="text" id="name" placeholder="Full Name" required />
+      </div>
+
+      <div class="form-group">
+        <input type="email" id="email" placeholder="Email Address" required />
+      </div>
+
+      <div class="form-group">
+        <input type="tel" id="phone" placeholder="Phone Number" pattern="[0-9]{10}" required />
+      </div>
+
+      <div class="form-group">
+        <input type="number" id="age" placeholder="Age" min="10" max="100" required />
+      </div>
+
+      <div class="form-group">
+        <select id="gender" required>
+          <option value="">Select Gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <input type="text" id="location" placeholder="City / Location" required />
+      </div>
+
+      <div class="form-group">
+        <input type="password" id="password" placeholder="Password" required />
+      </div>
+
+      <div class="form-group">
+        <input type="password" id="confirmPassword" placeholder="Confirm Password" required />
+      </div>
+
+      <button type="submit" class="register-btn">Register</button>
+
+      <div class="login-link">
+        Already have an account? <a href="login.html">Login</a>
+      </div>
+    </form>
+  </div>
+
+  <script type="module">
+    import { registerUser } from './js/auth.js';
+
+    const form = document.getElementById("registerForm");
+    const errorMsg = document.getElementById("errorMsg");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const age = document.getElementById("age").value;
+      const gender = document.getElementById("gender").value;
+      const location = document.getElementById("location").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      errorMsg.style.display = "none";
+
+      if (password !== confirmPassword) {
+        errorMsg.textContent = "Passwords do not match!";
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      // Send data to Firebase / backend
+      registerUser({
+        name,
+        email,
+        phone,
+        age,
+        gender,
+        location,
+        password
+      });
+    });
+  </script>
+
+</body>
+</html>

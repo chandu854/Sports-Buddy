@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sports Buddy - Home</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png"
+    href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=" />
+
+  <!-- Auth -->
+  <script type="module" src="./auth.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f6fb;
+      color: #222;
+    }
+
+    header {
+      background: linear-gradient(135deg, #b65555, #333);
+      color: white;
+      /* Adjusted for better contrast on red background */
+      padding: 60px 20px;
+      text-align: center;
+      position: relative;
+      /* Added for absolute positioning of admin btn */
+    }
+
+    .header-admin-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #dc3545;
+      color: white;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: bold;
+      transition: opacity 0.2s;
+    }
+
+    .header-admin-btn:hover {
+      opacity: 0.8;
+    }
+
+    header h1 {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 18px;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 50px 20px;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+      transition: transform 0.2s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .feature-icon {
+      width: 60px;
+      height: 60px;
+      margin: auto;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      margin-bottom: 15px;
+    }
+
+    .navigation {
+      max-width: 1100px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      padding: 0 20px 40px;
+    }
+
+    .nav-card {
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+    }
+
+    .nav-card h2 {
+      margin-bottom: 10px;
+    }
+
+    .nav-card p {
+      color: #555;
+      margin-bottom: 15px;
+      font-size: 15px;
+    }
+
+    .nav-card button {
+      background: #000;
+      color: white;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .events {
+      background: #fff;
+      border-top: 1px solid #eee;
+    }
+
+    .events h2 {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .event-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .event-card {
+      background: #fafafa;
+      border-radius: 14px;
+      padding: 15px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .events-controls {
+      text-align: center;
+      margin: 15px 0 30px;
+    }
+
+    .events-controls button {
+      background: #000;
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .add-event {
+      max-width: 600px;
+      margin: auto;
+    }
+
+    .add-event h3 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .add-event form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .add-event input {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      font-size: 14px;
+    }
+
+    .add-event button {
+      grid-column: 1 / -1;
+      background: #000;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    #about {
+      max-width: 900px;
+      margin: auto;
+      padding: 60px 20px;
+      text-align: center;
+    }
+
+    #about ul {
+      list-style: none;
+      margin-top: 15px;
+    }
+
+    #about li {
+      margin: 8px 0;
+      color: #444;
+    }
+
+    footer {
+      background: #000;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 28px;
+      }
+
+      .add-event form {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header>
+    <a href="admin.html" class="header-admin-btn">Admin Panel</a>
+    <h1>🏆 Sports Buddy</h1>
+    <p>Connect, play, and explore sports events near you!</p>
+  </header>
+
+  <!-- Features -->
+  <section class="features container">
+
+    <div class="feature-card">
+      <div class="feature-icon">📍</div>
+      <h3>Find events nearby</h3>
+      <p>Discover sports events around your location.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">👥</div>
+      <h3>Connect with players</h3>
+      <p>Meet players and build your sports network.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Track activities</h3>
+      <p>Track your progress and performance.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">🌍</div>
+      <h3>Explore on travel</h3>
+      <p>Play sports while traveling new places.</p>
+    </div>
+
+  </section>
+
+  <!-- Navigation -->
+  <section class="navigation">
+
+    <div class="nav-card">
+      <h2>Login</h2>
+      <p>Access your account and manage events.</p>
+      <a href="login.html"><button>Login</button></a>
+    </div>
+
+    <div class="nav-card">
+      <h2>Register</h2>
+      <p>Create an account and start playing.</p>
+      <a href="registration.html"><button>Register</button></a>
+    </div>
+
+    <div class="nav-card">
+      <h2>About</h2>
+      <p>Learn more about Sports Buddy features.</p>
+      <a href="#about"><button>Read more</button></a>
+    </div>
+
+  </section>
+
+  <!-- Events -->
+  <section id="events" class="events container">
+    <h2>Events Near You</h2>
+
+    <div id="event-list" class="event-list">
+      <!-- JS renders cards here -->
+    </div>
+
+    <div class="events-controls">
+      <button id="showAllEvents">Show all events</button>
+    </div>
+
+    <div class="add-event">
+      <h3>Add New Event</h3>
+
+      <form id="addEventForm">
+        <input type="text" id="ev_title" placeholder="Title" required />
+        <input type="text" id="ev_sport" placeholder="Sport" required />
+        <input type="datetime-local" id="ev_date" required />
+        <input type="text" id="ev_location" placeholder="Location" required />
+        <input type="number" step="0.000001" id="ev_lat" placeholder="Latitude" />
+        <input type="number" step="0.000001" id="ev_lon" placeholder="Longitude" />
+        <button type="submit">Add Event</button>
+      </form>
+
+      <p id="addEventStatus"></p>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <h2>About Sports Buddy</h2>
+    <p>Sports Buddy helps you connect, play, and discover sports events worldwide.</p>
+
+    <ul>
+      <li>Find sports events near you</li>
+      <li>Connect with passionate players</li>
+      <li>Track your performance</li>
+      <li>Explore new sports locations</li>
+    </ul>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 Sports Buddy. All rights reserved.</p>
+  </footer>
+
+  <!-- Events JS -->
+  <script type="module" src="js/events.js"></script>
+
+</body>
+
+</html>
